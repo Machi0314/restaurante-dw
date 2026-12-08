@@ -1,6 +1,6 @@
 -- Mesa Restaurant OS — ejecutar una vez en Supabase SQL Editor.
--- Los perfiles nuevos reciben el rol de mesero. Asigne administrador manualmente
--- a la cuenta propietaria mediante UPDATE public.profiles SET role_id=... .
+-- Ejecute supabase/cliente.sql después de este esquema para asignar customer a registros nuevos.
+-- Promueva las cuentas de personal a su rol mediante UPDATE public.profiles SET role_id=... .
 create extension if not exists pgcrypto;
 
 create table if not exists public.roles (
@@ -134,7 +134,7 @@ begin
     insert into public.order_items(order_id,product_id,product_name,quantity,unit_price,notes)
       values(v_order,v_product.id,v_product.name,v_qty,v_product.price,nullif(v_item->>'notes',''));
     v_subtotal:=v_subtotal+round(v_qty*v_product.price,2);
-    for v_ingredient in select r.ingredient_id,r.quantity*i.quantity as need from public.recipes r join public.ingredients i on i.id=r.ingredient_id where r.product_id=v_product.id loop
+    for v_ingredient in select r.ingredient_id,r.quantity*v_qty as need from public.recipes r join public.ingredients i on i.id=r.ingredient_id where r.product_id=v_product.id loop
       update public.ingredients set quantity=quantity-v_ingredient.need where id=v_ingredient.ingredient_id and quantity>=v_ingredient.need;
       if not found then raise exception 'Inventario insuficiente para el producto %',v_product.name; end if;
       insert into public.inventory_movements(ingredient_id,movement_type,quantity,note,order_id,created_by) values(v_ingredient.ingredient_id,'sale',v_ingredient.need,'Consumo por pedido',v_order,auth.uid());
