@@ -49,8 +49,11 @@ El esquema SQL completo, índices, relaciones, triggers, funciones RPC y políti
 - Reportes iniciales con métricas y gráfica basadas en registros disponibles.
 - Portal autenticado `/cliente`, con registro/login, carta con filtros, carrito guardado por cuenta y sección de pedidos propios.
 - Los clientes crean pedidos con `create_customer_order` y cancelan solo pedidos pendientes con `cancel_my_order`; no reciben permisos de escritura directa en pedidos ni líneas.
+- El menú de ejemplo incluye fotos en `public/menu/`; `supabase/menu_fotos.sql` asigna una foto a cada producto inicial.
 
 La interfaz permite abrir/cerrar caja y registrar pagos parciales mediante RPC. Aún se deben completar las pantallas de categorías, recetas y movimientos manuales de inventario, carga de imágenes a Storage, filtros avanzados y exportación Excel/PDF para cubrir íntegramente el pliego. La conexión live requiere las credenciales del proyecto de cada restaurante.
+
+Para usar las fotos del menú inicial, primero publica los archivos de `public/menu/` y luego ejecuta `supabase/menu_fotos.sql` en el SQL Editor de Supabase. El script actualiza `image_url` para los productos que encuentre por nombre.
 
 ## Configuración
 
